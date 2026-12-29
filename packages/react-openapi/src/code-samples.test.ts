@@ -96,6 +96,41 @@ describe('curL code sample generator', () => {
         );
     });
 
+    it.each([
+        [
+            'a line break',
+            'first\nsecond',
+            String.raw`--data '{
+    "text": "first\nsecond"
+  }'`,
+        ],
+        [
+            'a backslash followed by n',
+            String.raw`C:\new`,
+            String.raw`--data '{
+    "text": "C:\\new"
+  }'`,
+        ],
+        [
+            'a line break and a single quote',
+            "it's\nhere",
+            String.raw`--data @- <<'EOF'
+  {
+    "text": "it's\nhere"
+  }
+EOF`,
+        ],
+    ])('should keep a JSON string with %s valid', (_name, text, expected) => {
+        const output = generator?.generate({
+            method: 'POST',
+            url: { origin: exampleEndpointUrl.origin, path: exampleEndpointUrl.pathname },
+            headers: { 'Content-Type': 'application/json' },
+            body: { text },
+        });
+
+        expect(output).toEndWith(expected);
+    });
+
     it('should format application/xml body properly', () => {
         const input: CodeSampleInput = {
             method: 'GET',

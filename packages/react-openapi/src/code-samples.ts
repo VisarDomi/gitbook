@@ -334,7 +334,7 @@ const BodyGenerators = {
             body = `--data-binary $'${yaml.dump(body).replace(/'/g, '').replace(/\\n/g, '\n')}'`;
         } else {
             // For JSON, check if it contains single quotes, if so, use heredoc to avoid single quote issues
-            const jsonString = stringifyOpenAPI(body, null, 2).replace(/\\n/g, '\n');
+            const jsonString = stringifyOpenAPI(body, null, 2);
             if (jsonString.includes("'")) {
                 // Use heredoc format: return array with --data @- <<'EOF', JSON lines, and EOF
                 const jsonLines = jsonString.split('\n');
